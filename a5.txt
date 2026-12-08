@@ -1,0 +1,56 @@
+
+
+CREATE TABLE Library (
+    Book_ID NUMBER PRIMARY KEY,
+    Book_Name VARCHAR2(30),
+    Author VARCHAR2(30),
+    Price Number(8,2),
+    Status VARCHAR2(15)
+);
+
+CREATE TABLE Library_Audit (
+    Book_ID NUMBER, 
+    Book_Name VARCHAR2(30), 
+    Old_Price NUMBER(8,2),
+    Old_Status VARCHAR2(15), 
+    Op_Type VARCHAR2(10), 
+    Op_Date DATE, 
+    User_Name VARCHAR2(30)
+);
+
+
+INSERT INTO Library VALUES (101, 'DBMS', 'Korth', 500, 'AVAILABLE');
+INSERT INTO Library VALUES (102, 'Java', 'Schildt', 650, 'ISSUED');
+
+COMMIT;
+
+CREATE OR REPLACE TRIGGER trg_lib_audit
+BEFORE UPDATE OR DELETE ON Library
+FOR EACH ROW
+
+DECLARE
+v_op VARCHAR2(10);
+
+BEGIN
+IF UPDATING THEN 
+v_op := 'UPDATE';
+ELSE 
+v_op := 'DELETE';
+END IF;
+
+INSERT INTO Library_Audit VALUES(
+    :OLD.Book_ID, :OLD.Book_Name, :OLD.Price, :OLD.Status, v_op, SYSDATE, USER
+);
+END;
+/
+
+SET SERVEROUTPUT ON;
+CREATE OR REPLACE TRIGGER trg_lib_stmt
+AFTER UPDATE OR DELETE ON Library
+BEGIN
+DBMS_OUTPUT.PUT_LINE('Library table modified.');
+END;
+/
+
+
+

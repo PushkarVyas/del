@@ -1,0 +1,51 @@
+
+import pandas as pd
+from sklearn.datasets import load_iris
+
+d = load_iris(as_frame=True)
+df = d.frame
+
+df["Species"] = df.target.map(dict(enumerate(d.target_names)))
+df = df.drop(columns="target")
+
+print("Summary Statistics:")
+print(df.groupby("Species").describe())
+
+print("\nMean:")
+print(df.groupby("Species").mean(numeric_only=True))
+
+print("\nMedian, Mode and Variance:")
+print(df.groupby("Species").agg(["median", "var", lambda x: x.mode()[0]]))
+
+print("\nMinimum:")
+print(df.groupby("Species").min(numeric_only=True))
+
+print("\nMaximum:")
+print(df.groupby("Species").max(numeric_only=True))
+
+print("\nStandard Deviation:")
+print(df.groupby("Species").std(numeric_only=True))
+
+print("\nRange:")
+print(df.groupby("Species").max(numeric_only=True) - df.groupby("Species").min(numeric_only=True))
+
+print("\n25th Percentile:")
+print(df.groupby("Species").quantile(0.25, numeric_only=True))
+
+print("\n50th Percentile:")
+print(df.groupby("Species").quantile(0.50, numeric_only=True))
+
+print("\n75th Percentile:")
+print(df.groupby("Species").quantile(0.75, numeric_only=True))
+
+print("\nNumeric List of Categorical Responses:")
+df["Species_Code"] = df["Species"].astype("category").cat.codes
+print(df[["Species", "Species_Code"]].drop_duplicates())
+
+species_list = df["Species_Code"].tolist()
+print("\nFirst 10 responses:")
+print(species_list[:10])
+print("Total responses:", len(species_list))
+
+print("\nPetal Length Values Grouped by Species:")
+print(df.groupby("Species")["petal length (cm)"].agg(list))

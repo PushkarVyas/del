@@ -1,0 +1,56 @@
+
+
+db.students.insertMany([
+    {
+        name: "Rahul",
+        age: 20,
+        course: "BCA",
+        marks: 85
+    },
+    {
+        name: "Priya",
+        age: 21,
+        course: "BCA",
+        marks: 92
+    },
+    {
+        name: "Amit",
+        age: 20,
+        course: "BBA",
+        marks: 76
+    },
+    {
+        name: "Sneha",
+        age: 22,
+        course: "BCA",
+        marks: 88
+    }
+])
+
+
+db.students.find()
+db.students.find().pretty()
+
+db.students.find({ course: "BCA" })
+
+db.students.find({ marks: { $gt: 80 } })
+
+db.students.updateOne(
+    { name: "Rahul" },
+    { $set: { marks: 90 } }
+)
+
+db.students.deleteOne({ name: "Amit" })
+
+db.students.aggregate([
+    {
+        $group: {
+            _id: "$course",
+            averageMarks: { $avg: "$marks" }
+        }
+    }
+])
+
+db.students.aggregate([
+    { $sort: { marks: -1 } }
+])

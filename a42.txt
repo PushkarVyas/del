@@ -1,0 +1,72 @@
+
+CREATE TABLE O_RollCall (
+    roll_no NUMBER PRIMARY KEY,
+    name VARCHAR2(50),
+    class VARCHAR2(20)
+);
+
+INSERT INTO O_RollCall VALUES (1, 'Amit', 'TE');
+INSERT INTO O_RollCall VALUES (2, 'Priya', 'TE');
+INSERT INTO O_RollCall VALUES (3, 'Rahul', 'TE');
+
+CREATE TABLE N_RollCall (
+    roll_no NUMBER,
+    name VARCHAR2(50),
+    class VARCHAR2(20)
+);
+
+INSERT INTO N_RollCall VALUES (2, 'Priya', 'TE');
+INSERT INTO N_RollCall VALUES (3, 'Rahul', 'TE');
+INSERT INTO N_RollCall VALUES (4, 'Sneha', 'TE');
+INSERT INTO N_RollCall VALUES (5, 'Vishal', 'TE');
+
+COMMIT;
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+
+    CURSOR c_rollcall(p_roll NUMBER) IS
+        SELECT roll_no, name, class
+        FROM N_RollCall
+        WHERE roll_no = p_roll;
+
+    v_count NUMBER;
+
+BEGIN
+    FOR r IN (SELECT roll_no FROM N_RollCall) LOOP
+
+        FOR rec IN c_rollcall(r.roll_no) LOOP
+
+            SELECT COUNT(*)
+            INTO v_count
+            FROM O_RollCall
+            WHERE roll_no = rec.roll_no;
+
+            IF v_count = 0 THEN
+
+                INSERT INTO O_RollCall
+                VALUES (rec.roll_no, rec.name, rec.class);
+
+                DBMS_OUTPUT.PUT_LINE(
+                    'Inserted: ' || rec.roll_no || ' ' || rec.name
+                );
+
+            ELSE
+
+                DBMS_OUTPUT.PUT_LINE(
+                    'Skipped: ' || rec.roll_no || ' ' || rec.name
+                );
+
+            END IF;
+
+        END LOOP;
+
+    END LOOP;
+
+    COMMIT;
+
+    DBMS_OUTPUT.PUT_LINE('Merge completed.');
+
+END;
+/
